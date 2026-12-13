@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: shelter
+      POSTGRES_PASSWORD: shelterpass
+      POSTGRES_DB: shelterdb
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shelter -d shelterdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672" # لوحة تحكم RabbitMQ في المتصفح (guest / guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  needs-board:
+    build: ./needs-board
+    environment:
+      DATABASE_URL: postgresql://shelter:shelterpass@postgres:5432/shelterdb
+      RABBITMQ_HOST: rabbitmq
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notification-service:
+    build: ./notification-service
+    environment:
+      DATABASE_URL: postgresql://shelter:shelterpass@postgres:5432/shelterdb
+      RABBITMQ_HOST: rabbitmq
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  shelter-gateway:
+    build: ./shelter-gateway
+    environment:
+      NEEDS_BOARD_URL: http://needs-board:8001
+      NOTIFICATION_URL: http://notification-service:8002
+    ports:
+      - "8000:8000"
+    depends_on:
+      - needs-board
+      - notification-service
