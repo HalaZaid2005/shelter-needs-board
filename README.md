@@ -17,24 +17,7 @@ A fault-tolerant distributed microservices prototype built with **Python, FastAP
 - **`postgres` (`:5432`) & `rabbitmq` (`:5672` / `:15672`)**: Shared persistent storage and durable message broker.
 
 ---
-```mermaid
-flowchart TB
-    Clients["Clients: Shelters & Relief Orgs (REST/JSON)"]
-    subgraph Docker["Docker Compose Network"]
-        GW["shelter-gateway :8000 (Stateless)<br/>Timeouts + Retries"]
-        TP["Toxiproxy :18001 / :8474<br/>Fault Injection"]
-        NB["needs-board :8001 (Stateless, xN)<br/>Idempotency + Atomic Claim"]
-        NS["notification-service :8002 (Stateless)<br/>Async Consumer"]
-        RMQ[("RabbitMQ :5672 / :15672<br/>Queue: needs_events")]
-        DB[("PostgreSQL :5432<br/>Shared State")]
-    end
-    Clients --> GW
-    GW --> TP --> NB
-    GW --> NS
-    NB --> DB
-    NS --> DB
-    NB -. "need.created / need.claimed" .-> RMQ -.-> NS
-```
+![System Architecture](architecture.png)
 
 ## REST API Summary
 | Service | Method & Path | Purpose | Status Codes |
