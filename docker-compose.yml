@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:15-alpine
+    image: mirror.gcr.io/library/postgres:15-alpine
     environment:
       POSTGRES_USER: shelter
       POSTGRES_PASSWORD: shelterpass
@@ -16,7 +16,7 @@ services:
       retries: 10
 
   rabbitmq:
-    image: rabbitmq:3-management-alpine
+    image: mirror.gcr.io/library/rabbitmq:3-management-alpine
     ports:
       - "5672:5672"
       - "15672:15672"
